@@ -22,8 +22,10 @@ WEEKDAYS = {"الإثنين": 0, "الاثنين": 0, "الثلاثاء": 1, "ا
 _wd = "|".join(sorted(WEEKDAYS, key=len, reverse=True))
 _mn = "|".join(sorted((n for ns in MONTHS.values() for n in ns), key=len, reverse=True))
 # «… يوم الأربعاء … (هو) أول أيام شهر رمضان» / «… غرة شهر رمضان … يوم الأربعاء» within one sentence.
-FIRST_A = re.compile(rf"(?:يوم\s+)?({_wd})[^.؛\n]{{0,80}}?(?:أول|اول|غرة|غرّة)\s+(?:أيام\s+|ايام\s+)?(?:شهر\s+)?({_mn})")
-FIRST_B = re.compile(rf"(?:أول|اول|غرة|غرّة)\s+(?:أيام\s+|ايام\s+)?(?:شهر\s+)?({_mn})[^.؛\n]{{0,80}}?(?:يوم\s+)({_wd})")
+FIRST_A = re.compile(rf"(?:يوم\s+)?({_wd})[^.؛\n]{{0,80}}?(?:أول|اول|غرة|غرّة|فاتح|مستهل)\s+(?:أيام\s+|ايام\s+)?(?:شهر\s+)?({_mn})")
+FIRST_B = re.compile(rf"(?:أول|اول|غرة|غرّة|فاتح|مستهل)\s+(?:أيام\s+|ايام\s+)?(?:شهر\s+)?({_mn})[^.؛\n]{{0,80}}?(?:يوم\s+|غد\s+|غدا\s+|بعد\s+غد\s+)+({_wd})")
+# «عيد الفطر (المبارك) يوم غد الجمعة» = 1 Shawwal; «عيد الأضحى يوم الأربعاء» = 10 Dhu al-Hijja.
+EID = re.compile(rf"عيد\s+(الفطر|الأضحى|الاضحى)[^.؛\n]{{0,30}}?(?:يوم\s+)?(?:غد\s+|غدا\s+|بعد\s+غد\s+)?({_wd})")
 # «… يوم الثلاثاء (هو) المتمم/مكملًا لشهر شعبان» or «إتمام/إكمال شهر شعبان ثلاثين يومًا».
 COMPLETE = re.compile(rf"(?:يوم\s+)?({_wd})[^.؛\n]{{0,60}}?(?:المتمم|المكمل|متممًا|متمما|مكملًا|مكملا|تمام)\s+(?:(?:لل|ل)?ثلاثين\s+(?:يوما\s+)?(?:من\s+)?)?(?:لشهر|شهر|ل)\s*({_mn})")
 THIRTY = re.compile(rf"(?:إتمام|اتمام|إكمال|اكمال|استكمال)\s+(?:عدة\s+)?(?:شهر\s+)?({_mn})\s+ثلاثين")
@@ -61,6 +63,14 @@ def read(text: str, year: int, month: int, uq: date | None = None) -> date | Non
             wd = (WEEKDAYS[m.group(1)] + 1) % 7
             if d := _pick(year, month, wd, uq):
                 found.add(d)
+    for m in EID.finditer(text):
+        if m.group(1) == "الفطر" and month == 10 and (d := _pick(year, month, WEEKDAYS[m.group(2)], uq)):
+            found.add(d)
+        if m.group(1) != "الفطر" and month == 12:
+            u = uq or ummalqura.start(year, month)
+            for c in (u - timedelta(days=1), u, u + timedelta(days=1)):
+                if (c + timedelta(days=9)).weekday() == WEEKDAYS[m.group(2)]:
+                    found.add(c)
     for m in THIRTY.finditer(text):
         if _month(m.group(1)) == prev and (s := ummalqura.start(prev_year, prev)):
             found.add(s + timedelta(days=30))
