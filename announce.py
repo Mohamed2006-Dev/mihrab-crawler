@@ -8,6 +8,7 @@ start follows without trusting any parsed Gregorian date.
 import re
 from datetime import date, timedelta
 
+import numeric
 import ummalqura
 
 MONTHS = {
@@ -63,4 +64,7 @@ def read(text: str, year: int, month: int, uq: date | None = None) -> date | Non
     for m in THIRTY.finditer(text):
         if _month(m.group(1)) == prev and (s := ummalqura.start(prev_year, prev)):
             found.add(s + timedelta(days=30))
+    # Gregorian dates in any language (images, PDFs, non-Arabic statements).
+    if (base := uq or ummalqura.start(year, month)) and (d := numeric.read(text, base)):
+        found.add(d)
     return found.pop() if len(found) == 1 else None

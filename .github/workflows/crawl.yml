@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-msa tesseract-ocr-tur tesseract-ocr-urd
       - run: python -m unittest discover -s tests
       - run: python crawl.py
       - name: commit

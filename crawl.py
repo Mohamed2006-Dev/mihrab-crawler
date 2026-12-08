@@ -20,6 +20,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import announce
+import extract
 import ummalqura
 
 ROOT = Path(__file__).parent
@@ -27,22 +28,16 @@ KEEP_MONTHS = 24
 
 
 def fetch_raw(url: str) -> str:
-    url = urllib.parse.quote(url, safe=":/?&=%#+,;@~!$'()*")  # Arabic paths (Jordan's decisions)
-    req = urllib.request.Request(url, headers={"User-Agent": "mihrab-hijri/1.0 (+moon sighting announcements)"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        raw = r.read()
-        charset = r.headers.get_content_charset() or "utf-8"
-    return raw.decode(charset, errors="replace")
+    data, ctype = extract.get(url)
+    return extract.decode(data, ctype)
 
 
-def to_text(text: str) -> str:
-    text = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", text)
-    text = re.sub(r"(?s)<[^>]+>", "\n", text)
-    return html.unescape(text)
+def to_text(raw: str) -> str:
+    return extract.html_text(raw)
 
 
 def fetch(url: str) -> str:
-    return to_text(fetch_raw(url))
+    return extract.document(url)[0]
 
 
 def published(raw: str) -> date | None:
@@ -52,24 +47,37 @@ def published(raw: str) -> date | None:
 
 
 def pages(src, today: date):
-    """The texts to read for one source: the page itself, or the newest announcements linked from a listing
-    (a source {"list", "link", "base", "take"}), with their publication date when the page gives one."""
+    """The texts to read for one source, with their publication date when the page gives one:
+      "url"                                  the page (HTML, PDF or image)
+      {"page": url, "attach": re}            the page and the PDFs / images it links (statements as files)
+      {"list", "link", "base", "take", "attach"}  the newest announcements linked from a listing (and their files)
+    Only documents that speak of the moon are kept."""
     if isinstance(src, str):
-        raw = fetch_raw(src)
-        yield src, to_text(raw), published(raw)
-        return
-    raw = fetch_raw(src["list"])
-    links = sorted(set(re.findall(src["link"], raw)), key=lambda l: [int(n) for n in re.findall(r"\d+", l)], reverse=True)
-    for link in links[: src.get("take", 12)]:
-        url = src.get("base", "") + link
+        src = {"page": src}
+    if "page" in src:
+        urls = [src["page"]]
+    else:
+        raw = fetch_raw(src["list"])
+        links = sorted(set(re.findall(src["link"], raw)), key=lambda l: [int(n) for n in re.findall(r"\d+", l)], reverse=True)
+        urls = [src.get("base", "") + l for l in links[: src.get("take", 12)]]
+    for url in urls:
         try:
-            raw = fetch_raw(url)
+            text, _, raw = extract.document(url)
         except Exception as e:
             print(f"! {url}: {e}", file=sys.stderr)
             continue
-        text = to_text(raw)
-        if "هلال" in text:
-            yield url, text, published(raw)
+        pub = published(raw) if raw else None
+        if extract.MOON.search(text):
+            yield url, text, pub
+        if raw and "attach" in src:
+            for a in extract.attachments(url, raw, src["attach"] or None, src.get("attach_take", 3)):
+                try:
+                    t = extract.document(a)[0]
+                except Exception as e:
+                    print(f"! {a}: {e}", file=sys.stderr)
+                    continue
+                if extract.MOON.search(t):
+                    yield a, t, pub
 
 
 def base(year: int, month: int, fixes: dict) -> date | None:
