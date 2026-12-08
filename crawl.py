@@ -25,15 +25,52 @@ ROOT = Path(__file__).parent
 KEEP_MONTHS = 24
 
 
-def fetch(url: str) -> str:
+def fetch_raw(url: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": "mihrab-hijri/1.0 (+moon sighting announcements)"})
     with urllib.request.urlopen(req, timeout=30) as r:
         raw = r.read()
         charset = r.headers.get_content_charset() or "utf-8"
-    text = raw.decode(charset, errors="replace")
+    return raw.decode(charset, errors="replace")
+
+
+def to_text(text: str) -> str:
     text = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", text)
     text = re.sub(r"(?s)<[^>]+>", "\n", text)
     return html.unescape(text)
+
+
+def fetch(url: str) -> str:
+    return to_text(fetch_raw(url))
+
+
+def published(raw: str) -> date | None:
+    m = re.search(r'"datePublished"\s*(?:content=|:)\s*"(\d{4}-\d{2}-\d{2})', raw) or re.search(
+        r'article:published_time"\s+content="(\d{4}-\d{2}-\d{2})', raw)
+    return date.fromisoformat(m.group(1)) if m else None
+
+
+def pages(src, today: date):
+    """The texts to read for one source: the page itself, or the newest announcements linked from a listing
+    (a source {"list", "link", "base", "take"}). A page with a publication date older than 5 days is skipped:
+    last year's announcement of the same month must not count."""
+    if isinstance(src, str):
+        yield src, fetch(src)
+        return
+    raw = fetch_raw(src["list"])
+    links = sorted(set(re.findall(src["link"], raw)), key=lambda l: [int(n) for n in re.findall(r"\d+", l)], reverse=True)
+    for link in links[: src.get("take", 12)]:
+        url = src.get("base", "") + link
+        try:
+            raw = fetch_raw(url)
+        except Exception as e:
+            print(f"! {url}: {e}", file=sys.stderr)
+            continue
+        p = published(raw)
+        if p is not None and (today - p).days > 5:
+            continue
+        text = to_text(raw)
+        if "هلال" in text:
+            yield url, text
 
 
 def target(today: date) -> tuple[int, int] | None:
@@ -79,12 +116,11 @@ def main() -> int:
         votes: dict[date, list] = {}
         for src in entry.get("sources", []):
             try:
-                text = fetch(src)
+                for url, text in pages(src, today):
+                    if d := announce.read(text, year, month):
+                        votes.setdefault(d, []).append({"url": url, "quote": sentence(text, d)})
             except Exception as e:  # a failing site is reported, never guessed
                 print(f"! {country} {src}: {e}", file=sys.stderr)
-                continue
-            if d := announce.read(text, year, month):
-                votes.setdefault(d, []).append({"url": src, "quote": sentence(text, d)})
         if len(votes) == 1:
             decided[country] = next(iter(votes.items()))
         elif len(votes) > 1:

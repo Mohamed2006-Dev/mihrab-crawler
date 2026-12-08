@@ -1,9 +1,43 @@
 {
- "_note": "A country is crawled only when verified is true: every url must be its official announcing body, checked by hand. follows: countries that adopt another country's announcement (to be checked too).",
+ "_note": "A country is crawled only when verified is true, after its urls are checked by hand. A source is a page url, or a listing {list, link (regex of the announcement links), base, take}. follows: countries adopting another's announcement.",
  "countries": {
-  "SA": {"name": "السعودية", "body": "المحكمة العليا (عبر وكالة الأنباء السعودية)", "verified": false, "sources": []},
-  "MA": {"name": "المغرب", "body": "وزارة الأوقاف والشؤون الإسلامية", "verified": false, "sources": []},
-  "EG": {"name": "مصر", "body": "دار الإفتاء المصرية", "verified": false, "sources": []}
+  "SA": {
+   "name": "السعودية",
+   "body": "المحكمة العليا، بياناتها الرسمية في جريدة أم القرى (الجريدة الرسمية)",
+   "tested": "قُرئ إعلانا رمضان وشوال 1447 صحيحين: 2026-02-18 و2026-03-20",
+   "verified": false,
+   "sources": [
+    {
+     "list": "https://www.uqn.gov.sa/news/official-statements",
+     "link": "/news/official-statements/\\d+",
+     "base": "https://www.uqn.gov.sa",
+     "take": 12
+    }
+   ]
+  },
+  "EG": {
+   "name": "مصر",
+   "body": "دار الإفتاء المصرية",
+   "tested": "قُرئ بيانا رمضان وشوال 1447 صحيحين: 2026-02-19 و2026-03-20",
+   "verified": false,
+   "sources": [
+    {
+     "list": "https://www.dar-alifta.org/ar/articles",
+     "link": "/ar/articles/details/\\d+",
+     "base": "https://www.dar-alifta.org",
+     "take": 15
+    }
+   ]
+  },
+  "MA": {
+   "name": "المغرب",
+   "body": "وزارة الأوقاف والشؤون الإسلامية",
+   "tested": "الصفحة الرئيسية ثابتة وفيها البلاغات بصيغة PDF؛ لم يُختبر إعلان هلال بعد",
+   "verified": false,
+   "sources": [
+    "https://www.habous.gov.ma"
+   ]
+  }
  },
  "follows": {}
 }
