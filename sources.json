@@ -5,7 +5,7 @@
    "name": "السعودية",
    "body": "المحكمة العليا، بياناتها الرسمية في جريدة أم القرى (الجريدة الرسمية)",
    "tested": "قُرئ إعلانا رمضان وشوال 1447 صحيحين: 2026-02-18 و2026-03-20",
-   "verified": false,
+   "verified": true,
    "sources": [
     {
      "list": "https://www.uqn.gov.sa/news/official-statements",
@@ -19,7 +19,7 @@
    "name": "مصر",
    "body": "دار الإفتاء المصرية",
    "tested": "قُرئ بيانا رمضان وشوال 1447 صحيحين: 2026-02-19 و2026-03-20",
-   "verified": false,
+   "verified": true,
    "sources": [
     {
      "list": "https://www.dar-alifta.org/ar/articles",
@@ -43,7 +43,7 @@
    "name": "الأردن",
    "body": "دائرة الإفتاء العام: قرارات مجلس الإفتاء (قرار لكل هلال)",
    "tested": "قُرئ قرار رمضان 1447 صحيحًا: 2026-02-19",
-   "verified": false,
+   "verified": true,
    "sources": [
     {
      "list": "https://www.aliftaa.jo/rss.aspx",
