@@ -86,7 +86,7 @@
    "body": "رئاسة الشؤون الدينية (ديانت)",
    "verified": false,
    "sources": [],
-   "status": "تقويم محسوب مسبقًا لا رؤية: يُكتب جدول السنة مرة واحدة من دليل الأيام الدينية لديانت"
+   "status": "محسوب لا مقروء: التقويم الهجري الموحد (مؤتمر إسطنبول 2016)، طابق تواريخ ديانت في رمضان وشوال وذي الحجة 1445–1447 (tests/turkey_check.py)"
   },
   "OM": {
    "name": "عُمان",
@@ -164,5 +164,8 @@
   "name": "مركز الفلك الدولي",
   "url": "https://astronomycenter.net/Articleslist/1/News",
   "use": "ليس مصدرًا للتواريخ: يُقارن به ما قرأه الزاحف وينبّه عند الخلاف (لاحقًا)"
+ },
+ "computed": {
+  "_note": "verified-by-hand list; a country is computed only when listed here"
  }
 }

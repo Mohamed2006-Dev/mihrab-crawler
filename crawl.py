@@ -20,6 +20,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import announce
+import turkey
 import extract
 import ummalqura
 
@@ -143,6 +144,16 @@ def main() -> int:
                 decided.setdefault(country, {})[key] = next(iter(v.items()))
             else:
                 print(f"! {country} {key}: sources disagree {sorted(v)}", file=sys.stderr)
+    # Countries whose calendar is computed, not announced: this month and the next two, from now on.
+    y0, m0 = ummalqura.month_of(today)
+    for country, method in sources.get("computed", {}).items():
+        if method != "unified-2016":
+            continue
+        for k in range(3):
+            i = y0 * 12 + m0 - 1 + k
+            y, m = i // 12, i % 12 + 1
+            if (b := base(y, m, fixes)) is not None:
+                decided.setdefault(country, {})[f"{y}-{m:02d}"] = (turkey.month_start(b), [{"computed": method}])
     for country, leader in sources.get("follows", {}).items():
         for key, (d, ev) in decided.get(leader, {}).items():
             decided.setdefault(country, {}).setdefault(key, (d, [{"follows": leader}, *ev]))
