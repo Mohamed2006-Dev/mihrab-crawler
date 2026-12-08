@@ -1,0 +1,9 @@
+{
+ "_note": "A country is crawled only when verified is true: every url must be its official announcing body, checked by hand. follows: countries that adopt another country's announcement (to be checked too).",
+ "countries": {
+  "SA": {"name": "السعودية", "body": "المحكمة العليا (عبر وكالة الأنباء السعودية)", "verified": false, "sources": []},
+  "MA": {"name": "المغرب", "body": "وزارة الأوقاف والشؤون الإسلامية", "verified": false, "sources": []},
+  "EG": {"name": "مصر", "body": "دار الإفتاء المصرية", "verified": false, "sources": []}
+ },
+ "follows": {}
+}
