@@ -84,7 +84,7 @@
   "TR": {
    "name": "تركيا",
    "body": "رئاسة الشؤون الدينية (ديانت)",
-   "verified": false,
+   "verified": true,
    "sources": [],
    "status": "محسوب لا مقروء: التقويم الهجري الموحد (مؤتمر إسطنبول 2016)، طابق تواريخ ديانت في رمضان وشوال وذي الحجة 1445–1447 (tests/turkey_check.py)"
   },
@@ -166,6 +166,7 @@
   "use": "ليس مصدرًا للتواريخ: يُقارن به ما قرأه الزاحف وينبّه عند الخلاف (لاحقًا)"
  },
  "computed": {
-  "_note": "verified-by-hand list; a country is computed only when listed here"
+  "_note": "verified-by-hand list; a country is computed only when listed here",
+  "TR": "unified-2016"
  }
 }
