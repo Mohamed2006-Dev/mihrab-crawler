@@ -49,16 +49,34 @@ class Announcements(unittest.TestCase):
     def test_far_weekday_ignored(self):  # Thursday is not within a day of Umm al-Qura's Monday
         self.assertIsNone(announce.read("يوم الخميس أول أيام شهر رمضان", 1448, 9))
 
+    def test_jordan_1447(self):  # Jordan's decision 330: the day after tomorrow is the first of Ramadan
+        t = ("ثبت أن يوم غدٍ الأربعاء الموافق الثامن عشر من شهر شباط هو المتمم لعدة شعبان، "
+             "وأن بعد غدٍ الخميس الموافق التاسع عشر من شهر شباط هو أول أيام شهر رمضان المبارك لهذا العام 1447هـ")
+        self.assertEqual(announce.read(t, 1447, 9), date(2026, 2, 19))
+
+    def test_saudi_completion_1447(self):  # Saudi Supreme Court: tomorrow Thursday completes thirty of Ramadan
+        t = "المحكمة العليا تُقرر أن يوم غدٍ الخميس هو المكمل للثلاثين من شهر رمضان"
+        self.assertEqual(announce.read(t, 1447, 10), date(2026, 3, 20))
+
     def test_conflict(self):
         t = "يوم الإثنين أول أيام شهر رمضان. يوم الثلاثاء أول أيام شهر رمضان"
         self.assertIsNone(announce.read(t, 1448, 9))
 
 
-class Window(unittest.TestCase):
-    def test_turn(self):
-        self.assertEqual(crawl.target(date(2027, 2, 6)), (1448, 9))   # 29 Sha'ban
-        self.assertEqual(crawl.target(date(2027, 2, 10)), (1448, 9))  # 3 Ramadan
-        self.assertIsNone(crawl.target(date(2027, 2, 20)))
+class Months(unittest.TestCase):
+    def test_candidates(self):
+        keys = lambda d: [(y, m) for y, m, _ in crawl.candidates(d, {})]
+        self.assertEqual(keys(date(2027, 2, 6)), [(1448, 8), (1448, 9)])   # 29 Sha'ban: Ramadan may start
+        self.assertEqual(keys(date(2027, 2, 20)), [(1448, 9)])  # a late statement still counts
+        self.assertEqual(keys(date(2027, 3, 20)), [(1448, 9), (1448, 10)])
+
+    def test_public_offsets(self):
+        data = {"countries": {"EG": {"1447-09": "2026-02-19", "1447-10": "2026-03-20"}, "SA": {"1447-09": "2026-02-18"}}}
+        self.assertEqual(crawl.public(data, {}), {"v": 1, "uq": {}, "countries": {"EG": {"1447-09": 1, "1447-10": 0}, "SA": {"1447-09": 0}}})
+
+    def test_fixed_table(self):
+        data = {"countries": {"SA": {"1447-09": "2026-02-18"}}}
+        self.assertEqual(crawl.public(data, {"1447-09": 1}), {"v": 1, "uq": {"1447-09": 1}, "countries": {"SA": {"1447-09": -1}}})
 
 
 if __name__ == "__main__":

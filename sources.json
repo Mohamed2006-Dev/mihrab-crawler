@@ -1,5 +1,5 @@
 {
- "_note": "A country is crawled only when verified is true, after its urls are checked by hand. A source is a page url, or a listing {list, link (regex of the announcement links), base, take}. follows: countries adopting another's announcement.",
+ "_note": "A country is crawled only when verified is true, after its urls are checked by hand. A source is a page url, or a listing {list, link (regex of the announcement links), base, take}. follows: countries adopting another's announcement (only when the country states it). status: what the official site offers.",
  "countries": {
   "SA": {
    "name": "السعودية",
@@ -36,8 +36,133 @@
    "verified": false,
    "sources": [
     "https://www.habous.gov.ma"
+   ],
+   "status": "الموقع صفحة ثابتة، والبلاغات ملفات PDF عند صدورها؛ يُتحقق من مكان بلاغ الهلال ليلة 29 جمادى الآخرة (نحو 19 ديسمبر 2026)"
+  },
+  "JO": {
+   "name": "الأردن",
+   "body": "دائرة الإفتاء العام: قرارات مجلس الإفتاء (قرار لكل هلال)",
+   "tested": "قُرئ قرار رمضان 1447 صحيحًا: 2026-02-19",
+   "verified": false,
+   "sources": [
+    {
+     "list": "https://www.aliftaa.jo/rss.aspx",
+     "link": "/decision/\\d+/[^'\"]*هلال[^'\"]*",
+     "base": "https://www.aliftaa.jo",
+     "take": 6
+    }
    ]
+  },
+  "PK": {
+   "name": "باكستان",
+   "body": "وزارة الشؤون الدينية (لجنة رؤية الهلال المركزية)",
+   "verified": false,
+   "sources": [],
+   "status": "تنشر خبرًا لكل شهر هجري في mora.gov.pk/LatestNews، لكن نص البلاغ صورة واتساب: يحتاج قراءة الصور (OCR)"
+  },
+  "TN": {
+   "name": "تونس",
+   "body": "ديوان الإفتاء",
+   "verified": false,
+   "sources": [],
+   "status": "له RSS (diwanalifta.pm.gov.tn/ar/rss.xml) لكنه لا يحوي بلاغات هلال حاليًا؛ يُراقب في رمضان القادم"
+  },
+  "PS": {
+   "name": "فلسطين",
+   "body": "دار الإفتاء الفلسطينية",
+   "verified": false,
+   "sources": [],
+   "status": "قائمة أخبار في darifta.ps/news/index.php؛ لم يُعثر على بلاغ هلال لاختباره"
+  },
+  "MY": {
+   "name": "ماليزيا",
+   "body": "JAKIM",
+   "verified": false,
+   "sources": [],
+   "status": "صفحة Cerapan Hilal Malaysia بالملايوية (islam.gov.my/ms/solat-masjid/cerapan-hilal-malaysia)؛ يحتاج قارئًا بالملايوية"
+  },
+  "TR": {
+   "name": "تركيا",
+   "body": "رئاسة الشؤون الدينية (ديانت)",
+   "verified": false,
+   "sources": [],
+   "status": "تقويم محسوب مسبقًا لا رؤية: يُكتب جدول السنة مرة واحدة من دليل الأيام الدينية لديانت"
+  },
+  "OM": {
+   "name": "عُمان",
+   "body": "وزارة الأوقاف والشؤون الدينية",
+   "verified": false,
+   "sources": [],
+   "status": "الموقع لم يُفتح من هنا (حجب أو يعمل بجافاسكربت أو تعذّر الاتصال)؛ يُجرَّب من خادم GitHub"
+  },
+  "AE": {
+   "name": "الإمارات",
+   "body": "الهيئة العامة للشؤون الإسلامية / مجلس الإفتاء",
+   "verified": false,
+   "sources": [],
+   "status": "الموقع لم يُفتح من هنا (حجب أو يعمل بجافاسكربت أو تعذّر الاتصال)؛ يُجرَّب من خادم GitHub"
+  },
+  "DZ": {
+   "name": "الجزائر",
+   "body": "وزارة الشؤون الدينية والأوقاف",
+   "verified": false,
+   "sources": [],
+   "status": "الموقع لم يُفتح من هنا (حجب أو يعمل بجافاسكربت أو تعذّر الاتصال)؛ يُجرَّب من خادم GitHub"
+  },
+  "ID": {
+   "name": "إندونيسيا",
+   "body": "وزارة الشؤون الدينية (Kemenag)",
+   "verified": false,
+   "sources": [],
+   "status": "الموقع لم يُفتح من هنا (حجب أو يعمل بجافاسكربت أو تعذّر الاتصال)؛ يُجرَّب من خادم GitHub"
+  },
+  "LY": {
+   "name": "ليبيا",
+   "body": "الهيئة العامة للأوقاف",
+   "verified": false,
+   "sources": [],
+   "status": "الموقع لم يُفتح من هنا (حجب أو يعمل بجافاسكربت أو تعذّر الاتصال)؛ يُجرَّب من خادم GitHub"
+  },
+  "SD": {
+   "name": "السودان",
+   "body": "وزارة الشؤون الدينية",
+   "verified": false,
+   "sources": [],
+   "status": "الموقع لم يُفتح من هنا (حجب أو يعمل بجافاسكربت أو تعذّر الاتصال)؛ يُجرَّب من خادم GitHub"
+  },
+  "IQ": {
+   "name": "العراق",
+   "body": "ديوان الوقف السني",
+   "verified": false,
+   "sources": [],
+   "status": "الموقع لم يُفتح من هنا (حجب أو يعمل بجافاسكربت أو تعذّر الاتصال)؛ يُجرَّب من خادم GitHub"
+  },
+  "QA": {
+   "name": "قطر",
+   "body": "وزارة الأوقاف / العدل والشؤون الإسلامية",
+   "verified": false,
+   "sources": [],
+   "status": "الموقع يُفتح لكن قائمة الأخبار لا تحوي بلاغات هلال قابلة للقراءة؛ يُراقب في رمضان القادم"
+  },
+  "KW": {
+   "name": "الكويت",
+   "body": "وزارة الأوقاف / العدل والشؤون الإسلامية",
+   "verified": false,
+   "sources": [],
+   "status": "الموقع يُفتح لكن قائمة الأخبار لا تحوي بلاغات هلال قابلة للقراءة؛ يُراقب في رمضان القادم"
+  },
+  "BH": {
+   "name": "البحرين",
+   "body": "وزارة الأوقاف / العدل والشؤون الإسلامية",
+   "verified": false,
+   "sources": [],
+   "status": "الموقع يُفتح لكن قائمة الأخبار لا تحوي بلاغات هلال قابلة للقراءة؛ يُراقب في رمضان القادم"
   }
  },
- "follows": {}
+ "follows": {},
+ "crosscheck": {
+  "name": "مركز الفلك الدولي",
+  "url": "https://astronomycenter.net/Articleslist/1/News",
+  "use": "ليس مصدرًا للتواريخ: يُقارن به ما قرأه الزاحف وينبّه عند الخلاف (لاحقًا)"
+ }
 }

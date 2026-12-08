@@ -32,8 +32,8 @@ def _month(name: str) -> int:
     return next(m for m, ns in MONTHS.items() if name in ns)
 
 
-def _pick(year: int, month: int, weekday: int) -> date | None:
-    uq = ummalqura.start(year, month)
+def _pick(year: int, month: int, weekday: int, uq: date | None = None) -> date | None:
+    uq = uq or ummalqura.start(year, month)
     if uq is None:
         return None
     for d in (uq, uq - timedelta(days=1), uq + timedelta(days=1)):
@@ -42,23 +42,23 @@ def _pick(year: int, month: int, weekday: int) -> date | None:
     return None
 
 
-def read(text: str, year: int, month: int) -> date | None:
+def read(text: str, year: int, month: int, uq: date | None = None) -> date | None:
     """The start of (year, month) announced in text, or None when the text says nothing clear about it.
     Conflicting statements in one text give None."""
     text = re.sub(r"[ً-ْـ]", "", text)  # harakat, tatweel
     found: set[date] = set()
     for m in FIRST_A.finditer(text):
-        if _month(m.group(2)) == month and (d := _pick(year, month, WEEKDAYS[m.group(1)])):
+        if _month(m.group(2)) == month and (d := _pick(year, month, WEEKDAYS[m.group(1)], uq)):
             found.add(d)
     for m in FIRST_B.finditer(text):
-        if _month(m.group(1)) == month and (d := _pick(year, month, WEEKDAYS[m.group(2)])):
+        if _month(m.group(1)) == month and (d := _pick(year, month, WEEKDAYS[m.group(2)], uq)):
             found.add(d)
     prev = month - 1 or 12
     prev_year = year if month > 1 else year - 1
     for m in COMPLETE.finditer(text):
         if _month(m.group(2)) == prev:
             wd = (WEEKDAYS[m.group(1)] + 1) % 7
-            if d := _pick(year, month, wd):
+            if d := _pick(year, month, wd, uq):
                 found.add(d)
     for m in THIRTY.finditer(text):
         if _month(m.group(1)) == prev and (s := ummalqura.start(prev_year, prev)):
